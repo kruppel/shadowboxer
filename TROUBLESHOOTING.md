@@ -35,6 +35,15 @@ After pulling changes, restow the affected packages (or just run `./setup`):
 stow --target=$HOME --restow <package>
 ```
 
+## Agent tools writing into the repository
+
+`agents`, `claude`, `codex` and `config` are stowed with `--no-folding`, so
+`~/.agents`, `~/.claude`, `~/.codex` and the directories under `~/.config` are
+real directories holding links to individual files. Tools that add their own skills or hooks there (for example
+`rex skill setup`) then write into `$HOME`, not into this checkout. Files a
+tool already wrote inside the checkout before this change can be moved out
+by hand; `.gitignore` keeps them out of commits either way.
+
 ## A tool replaced a dotfile symlink with a plain file
 
 Tools that rewrite configs atomically (`git config --global`, `gh auth setup-git`)

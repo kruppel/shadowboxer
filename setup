@@ -3,7 +3,12 @@
 set -euo pipefail
 
 DIRNAME=$(cd "$(dirname "$0")" && pwd)
-PACKAGES=('agents' 'claude' 'codex' 'config' 'emacs' 'git' 'ruby' 'tmux' 'vim' 'zsh')
+PACKAGES=('emacs' 'git' 'ruby' 'tmux' 'vim' 'zsh')
+# Other tools write into these directories: agent tools add skills and hooks
+# (for example `rex skill setup`), and on a fresh machine without ~/.config,
+# folding would turn all of ~/.config into a link to this repository. Link
+# files one by one so those writes land in $HOME instead of in the checkout.
+UNFOLDED_PACKAGES=('agents' 'claude' 'codex' 'config')
 
 if ! command -v stow >/dev/null 2>&1; then
   echo "GNU Stow 2.4.0 or newer is required; see TROUBLESHOOTING.md, then rerun ./setup" >&2
@@ -32,6 +37,7 @@ if [ -L "$HOME/.codex/AGENTS.md" ] && [ "$(readlink "$HOME/.codex/AGENTS.md")" =
 fi
 
 stow --dir="$DIRNAME" --target="$HOME" --restow "${PACKAGES[@]}"
+stow --dir="$DIRNAME" --target="$HOME" --no-folding --restow "${UNFOLDED_PACKAGES[@]}"
 
 OPENCODE_DIR="$HOME/.config/opencode"
 for file in package.json package-lock.json; do
