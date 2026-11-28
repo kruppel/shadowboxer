@@ -69,4 +69,10 @@ eval "$(zoxide init zsh)"
 # direnv
 eval "$(direnv hook zsh)"
 
+# Rex puts its own bin directory first on PATH for the shells it opens;
+# keep it ahead of the PATH entries set in .zshenv.
+if [[ -n "$REX_BIN_DIR" ]]; then
+  export PATH="$REX_BIN_DIR:$PATH"
+fi
+
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
