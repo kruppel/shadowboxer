@@ -7,25 +7,10 @@ Stow 2.3.1 prints repeated `BUG in find_stowed_path? Absolute/relative mismatch`
 warnings when restowing beside unrelated absolute symlinks such as `~/dev -> /srv/dev`.
 The warnings are harmless, but [Stow 2.4.0 fixes the bug](https://lists.gnu.org/archive/html/info-gnu/2024-04/msg00000.html).
 
-Upgrade Stow using your package manager. If it only provides an older release,
-install 2.4.1 from the [GNU release archive](https://ftp.gnu.org/gnu/stow/)
-with Perl and Make installed:
-
-```bash
-build_dir=$(mktemp -d)
-curl -fsSL https://ftp.gnu.org/gnu/stow/stow-2.4.1.tar.gz -o "$build_dir/stow.tar.gz"
-tar -xzf "$build_dir/stow.tar.gz" -C "$build_dir"
-(
-  cd "$build_dir/stow-2.4.1" &&
-    ./configure --prefix="$HOME/.local" &&
-    make install
-)
-export PATH="$HOME/.local/bin:$PATH"
-stow --version
-```
-
-Keep `~/.local/bin` ahead of system directories in your shell's `PATH`, then
-rerun `./setup`.
+Stow comes from the `Brewfile`, which installs a current release on macOS and
+Linux alike. If an older distro copy shadows it, check `which stow` and make
+sure Homebrew's directory comes first on `PATH` (zsh/.zshenv and zsh/.zshrc
+set this up).
 
 ## Re-link dotfiles
 
@@ -52,6 +37,30 @@ replace the symlink with a plain file. Remove the file and restow the package:
 ```
 rm ~/.gitconfig && stow --target=$HOME --restow git
 ```
+
+# Homebrew
+
+## Everything comes from the Brewfile
+
+`./install` installs Homebrew, then `brew bundle` installs the `Brewfile` on
+both macOS and Linux. On Linux the distro's package manager only installs what
+Homebrew needs (`build-essential procps curl file git`). Language runtimes stay
+with mise.
+
+After adding a tool to the `Brewfile`:
+
+```
+brew bundle --file ~/.shadowboxer/Brewfile
+```
+
+`brew bundle check --file ~/.shadowboxer/Brewfile` reports anything missing.
+
+## Linux support
+
+Homebrew's best-supported Linux setup is Ubuntu 24.04 or newer (glibc 2.39+)
+on x86_64 or ARM64. Older systems still work, but Homebrew installs its own
+glibc and fewer prebuilt packages are available. Homebrew will not run as
+root, so containers need a regular user.
 
 # MacOS
 

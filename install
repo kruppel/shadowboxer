@@ -1,15 +1,62 @@
 #!/usr/bin/env bash
+#
+# Set up shadowboxer on a new machine: Homebrew, this repository, the
+# Brewfile, then ./setup. Safe to rerun.
+#
+#   curl -fsSL https://raw.githubusercontent.com/kruppel/shadowboxer/main/install | bash
+#
+# On Linux, the distro's package manager only installs what Homebrew itself
+# needs; every tool comes from the Brewfile.
 
-[ $(uname -s) = 'Darwin' ] && IS_MAC=1 || IS_MAC=0
+main() {
+  set -euo pipefail
 
-if [ $IS_MAC = 1 ]
-then
-  /usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
-  brew install git
-else
-  apt-get install -y git
-fi
+  local repo="https://github.com/kruppel/shadowboxer.git"
+  local dir="${SHADOWBOXER_DIR:-$HOME/.shadowboxer}"
+  local prefixes brew="" prefix
 
-git clone https://github.com/kruppel/shadowboxer.git $HOME/.shadowboxer
-cd $HOME/.shadowboxer
-./setup
+  if [ "$(id -u)" -eq 0 ]; then
+    echo "install: run as your own user; Homebrew refuses to run as root" >&2
+    return 1
+  fi
+
+  case "$(uname -s)" in
+    Darwin) prefixes=(/opt/homebrew /usr/local) ;;
+    Linux) prefixes=(/home/linuxbrew/.linuxbrew) ;;
+    *) echo "install: unsupported system $(uname -s)" >&2; return 1 ;;
+  esac
+
+  for prefix in "${prefixes[@]}"; do
+    if [ -x "$prefix/bin/brew" ]; then brew="$prefix/bin/brew"; break; fi
+  done
+
+  if [ -z "$brew" ]; then
+    echo "==> Installing Homebrew (needs sudo once)"
+    sudo -v
+    if [ "$(uname -s)" = Linux ] && command -v apt-get >/dev/null 2>&1; then
+      sudo apt-get update -qq
+      sudo apt-get install -y build-essential procps curl file git </dev/null
+    fi
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/null
+    for prefix in "${prefixes[@]}"; do
+      if [ -x "$prefix/bin/brew" ]; then brew="$prefix/bin/brew"; break; fi
+    done
+  fi
+  eval "$("$brew" shellenv)"
+
+  if [ -d "$dir/.git" ]; then
+    git -C "$dir" pull --ff-only --quiet || echo "install: could not fast-forward $dir; using it as is" >&2
+  else
+    echo "==> Cloning shadowboxer into $dir"
+    git clone --quiet "$repo" "$dir"
+  fi
+
+  echo "==> Installing the Brewfile"
+  brew bundle install --no-upgrade --file="$dir/Brewfile" </dev/null
+
+  "$dir/setup"
+}
+
+# Everything runs from main, so `curl ... | bash` reads the whole script
+# before any command can read from stdin.
+main "$@"
