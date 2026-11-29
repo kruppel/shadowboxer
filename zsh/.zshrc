@@ -1,4 +1,8 @@
-export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
+# Login shells on macOS run path_helper (/etc/zprofile) after .zshenv, which
+# moves system directories ahead of Homebrew. Put personal bins and Homebrew
+# back in front; typeset -U drops the later duplicates.
+typeset -U path
+path=($HOME/bin $HOME/.local/bin ${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/bin} ${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/sbin} $path)
 
 [[ -h $HOME/bin/z.sh ]] && source $HOME/bin/z.sh
 
@@ -22,9 +26,9 @@ set -o vi
 # Autoload compinit for autocompletion
 autoload -Uz compinit
 
-if [[ -s /usr/local/share/zsh-completions ]]
+if [[ -n "$HOMEBREW_PREFIX" && -d $HOMEBREW_PREFIX/share/zsh-completions ]]
 then
-  fpath=($HOME/.zsh/site-functions /usr/local/share/zsh-completions $fpath)
+  fpath=($HOME/.zsh/site-functions $HOMEBREW_PREFIX/share/zsh-completions $fpath)
 fi
 
 if [[ -n ${HOME}/.zcompdump(#qN.mh+24) ]]
@@ -70,7 +74,7 @@ eval "$(zoxide init zsh)"
 eval "$(direnv hook zsh)"
 
 # Rex puts its own bin directory first on PATH for the shells it opens;
-# keep it ahead of the PATH entries set in .zshenv.
+# keep it ahead of the PATH entries set above.
 if [[ -n "$REX_BIN_DIR" ]]; then
   export PATH="$REX_BIN_DIR:$PATH"
 fi

@@ -1,3 +1,15 @@
+# Homebrew (macOS or Linux), for every shell including non-interactive ones.
+# Child shells inherit HOMEBREW_PREFIX and skip this.
+if [[ -z "$HOMEBREW_PREFIX" ]]; then
+  for brew_bin in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x $brew_bin ]]; then
+      eval "$($brew_bin shellenv)"
+      break
+    fi
+  done
+  unset brew_bin
+fi
+
 export EDITOR='nvim'
 export VISUAL='nvim'
 export PAGER='less'
