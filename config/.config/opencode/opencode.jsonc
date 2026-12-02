@@ -4,6 +4,9 @@
   "permission": "allow",
   "warming": true,
   "formatter": true,
+  "websearch": {
+    "provider": "parallel"
+  },
   "compaction": {
     "buffer": "30%"
   },
