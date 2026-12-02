@@ -14,5 +14,29 @@
     "explore": {
       "model": "ollama/qwen3.6:35b-a3b-nvfp4"
     }
+  },
+  "providers": {
+    "ollama": {
+      "models": {
+        "qwen3.8:27b-mxfp8": {
+          "body": { "options": { "num_parallel": 2 } }
+        },
+        "qwen3.6:35b-a3b-nvfp4": {
+          "body": { "options": { "num_parallel": 2 } }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "local",
+        "command": [
+          "/Users/kurt/.bun/bin/bunx",
+          "-y",
+          "@upstash/context7-mcp"
+        ]
+      }
+    }
   }
 }
