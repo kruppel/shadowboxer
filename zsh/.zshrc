@@ -80,3 +80,10 @@ if [[ -n "$REX_BIN_DIR" ]]; then
 fi
 
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
+
+# bun completions
+[ -s "/Users/kurt/.bun/_bun" ] && source "/Users/kurt/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
