@@ -23,11 +23,7 @@ if [[ ! "$STOW_VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] ||
 fi
 
 echo "Restowing dotfiles..."
-if [ "$(uname -s)" = "Darwin" ]; then
-  cat "$DIRNAME/.aliases/osx" "$DIRNAME/.aliases/shared" > "$HOME/.aliases"
-else
-  cat "$DIRNAME/.aliases/linux" "$DIRNAME/.aliases/shared" > "$HOME/.aliases"
-fi
+cat "$DIRNAME/.aliases/shared" > "$HOME/.aliases"
 
 if [ -L "$HOME/.claude/CLAUDE.md" ] && [ "$(readlink "$HOME/.claude/CLAUDE.md")" = "$HOME/.agents/AGENTS.md" ]; then
   unlink "$HOME/.claude/CLAUDE.md"
