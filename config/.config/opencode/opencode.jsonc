@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/qwen3.8:27b-mxfp8",
+  "model": "ollama/qwen4:35b-a3b-nvfp4",
   "permission": "allow",
   "warming": true,
   "formatter": true,
@@ -10,19 +10,12 @@
   "compaction": {
     "buffer": "30%"
   },
-  "agents": {
-    "explore": {
-      "model": "ollama/qwen3.6:35b-a3b-nvfp4"
-    }
-  },
   "providers": {
     "ollama": {
+      "body": { "options": { "num_parallel": 2 } },
       "models": {
-        "qwen3.8:27b-mxfp8": {
-          "body": { "options": { "num_parallel": 2 } }
-        },
-        "qwen3.6:35b-a3b-nvfp4": {
-          "body": { "options": { "num_parallel": 2 } }
+        "qwen4:35b-a3b-nvfp4": {
+          "limit": { "context": 262144, "input": 262144 }
         }
       }
     }
