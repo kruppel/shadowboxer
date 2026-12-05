@@ -31,6 +31,10 @@ brew "yamllint"
 # Language runtimes stay with mise (.ruby-version, python)
 brew "mise"
 
+# Cloud tooling
+cask "google-cloud-sdk" if OS.mac?
+brew "k9s"
+
 # Coding agents configured here. On Linux, Claude Code and Codex come from
 # their own installers; their casks are macOS-only.
 brew "opencode"
