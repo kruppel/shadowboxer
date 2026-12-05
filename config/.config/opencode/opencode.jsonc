@@ -29,6 +29,11 @@
           "-y",
           "@upstash/context7-mcp"
         ]
+      },
+      "mnemosyne": {
+        "type": "local",
+        "command": ["/Users/kurt/.local/bin/mnemosyne", "mcp"],
+        "enabled": true
       }
     }
   }
