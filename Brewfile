@@ -35,6 +35,9 @@ brew "mise"
 cask "google-cloud-sdk" if OS.mac?
 brew "k9s"
 
+# Containers (local dev: docker-compose for postgres/redis/ES)
+cask "docker-desktop" if OS.mac?
+
 # Coding agents configured here. On Linux, Claude Code and Codex come from
 # their own installers; their casks are macOS-only.
 brew "opencode"
