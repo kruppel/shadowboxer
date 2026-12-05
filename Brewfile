@@ -27,6 +27,7 @@ brew "gh"
 brew "jj"
 brew "jq"
 brew "yamllint"
+brew "btop" # terminal system monitor
 
 # Language runtimes stay with mise (.ruby-version, python)
 brew "mise"
