@@ -33,7 +33,7 @@ brew "btop" # terminal system monitor
 brew "mise"
 
 # Cloud tooling
-cask "google-cloud-sdk" if OS.mac?
+cask "gcloud-cli" if OS.mac?
 brew "k9s"
 
 # Containers (local dev: docker-compose for postgres/redis/ES)
