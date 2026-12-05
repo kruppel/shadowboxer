@@ -13,7 +13,6 @@ brew "direnv"
 brew "fzf"
 brew "ripgrep"
 brew "bat"
-brew "btop"
 brew "eza"
 brew "uv"
 
