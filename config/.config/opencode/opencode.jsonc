@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/qwen4:35b-a3b-nvfp4",
+  "model": "splash/qwen4",
   "permission": "allow",
   "warming": true,
   "formatter": true,
@@ -11,6 +11,25 @@
     "buffer": "30%"
   },
   "providers": {
+    "splash": {
+      "name": "Splash",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8000/v1"
+      },
+      "models": {
+        "qwen4": {
+          "modelID": "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M",
+          "name": "Qwen4 35B-A3B",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": { "context": 1048576, "input": 1048576 }
+        }
+      }
+    },
     "ollama": {
       "body": { "options": { "num_parallel": 2 } },
       "models": {
