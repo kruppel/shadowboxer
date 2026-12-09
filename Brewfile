@@ -48,6 +48,13 @@ cask "codex" if OS.mac?
 # Local LLM inference. Splash serves the Qwen4 GGUF that opencode's
 # splash/qwen4 provider uses; auto-started by ~/Library/LaunchAgents
 # (config/Library/LaunchAgents/com.incoai.splash.plist).
+#
+# We serve unsloth/Qwen4-35B-A3B-GGUF:UD-Q8_K_XL. Its per-layer engram
+# (per_layer_token_embd.weight) is Q8_0, ~20 GiB — NOT the full BF16
+# table (~41 GB): Splash can't load a BF16 engram (swapping one in is
+# a llama.cpp --ple trick), and the full-BF16 variant is 105 GiB.
+# Splash keeps the Q8_0 table on SSD and holds only a ~336 MiB row
+# cache in RAM — don't expect the full table resident in memory.
 tap "incoai/tap"
 brew "splash"
 
