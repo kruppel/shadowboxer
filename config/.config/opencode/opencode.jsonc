@@ -29,14 +29,6 @@
           "limit": { "context": 1048576, "input": 1048576 }
         }
       }
-    },
-    "ollama": {
-      "body": { "options": { "num_parallel": 2 } },
-      "models": {
-        "qwen4:35b-a3b-nvfp4": {
-          "limit": { "context": 262144, "input": 262144 }
-        }
-      }
     }
   },
   "mcp": {
