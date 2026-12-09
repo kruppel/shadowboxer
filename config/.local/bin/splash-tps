@@ -1,20 +1,36 @@
 #!/usr/bin/env python3
-"""splash-tps — rerun Splash's three TPS baseline tests.
+"""splash-tps — rerun Splash's four TPS baseline tests.
 
-Workloads (one sample each), compared against the 2026-12-08/09
-baseline recorded on this machine (Mac Studio M5 Ultra 96GB, Splash
-1.7.8, unsloth/Qwen4-35B-A3B-GGUF:UD-Q8_K_XL):
+Workloads (one sample each), compared against baselines recorded on
+this machine (Mac Studio M5 Ultra 96GB, Splash 1.7.8,
+unsloth/Qwen4-35B-A3B-GGUF:UD-Q8_K_XL):
 
-  predictable   count 1..150          ~408 tok/s decode, ~7.8 tok/cycle
-  creative      surreal short story   ~111 tok/s decode, ~1.9 tok/cycle
-  prefill       ~10K-token digest     ~7,800 tok/s (from the lifetime gauge)
+  predictable   count 1..150                    ~408 tok/s, ~7.8 tok/cycle
+  realistic     word problem, thinking on       ~337 tok/s, ~6.2 tok/cycle
+                (reasoning_effort high)
+  creative      surreal short story             ~111 tok/s, ~1.9 tok/cycle
+  prefill       ~12.6K-token randomized digest  ~8,800 tok/s
+
+predictable/creative pinned 2026-12-08/09 from single runs; realistic
+and prefill re-pinned 2026-12-08 from 3 samples each. The prefill
+baseline was originally read off the lifetime gauge (~7,800), which
+averages in cold-start and monster-prompt prefills — windowed samples
+show a tight ~8,800 for this prompt size.
 
 Rates are windowed deltas of the engine's /metrics counters around each
 request — the same method as Splash's own gauges — with client-side
 end-to-end tok/s reported alongside. Decode TPS is workload-dependent
 by design: DFlash2 speculative decoding accepts ~8 tokens/cycle on
 predictable text vs ~2 on creative text, so compare each test against
-its own baseline, never across tests.
+its own baseline, never across tests. The realistic test's arithmetic
+reasoning is highly formulaic — draft-friendly — which is why it sits
+near the predictable end; daily mixed agent conversations (effort
+medium, 60K+ context) ran 176-233 tok/s and are not reproducible as a
+standalone prompt, so treat that band as reference, not a pinned test.
+
+The prefill digest is randomized per run: a fixed digest would hit
+Splash's prefix cache on every run after the first and measure cache
+replay instead of prefill.
 
 Single samples: treat drift beyond +/-25% as signal, not noise.
 Windowed rates include any concurrent engine traffic (e.g. a live agent
@@ -26,6 +42,7 @@ than baseline beyond tolerance, 2 = engine unreachable.
 
 import argparse
 import json
+import random
 import sys
 import time
 import urllib.request
@@ -36,8 +53,9 @@ TOLERANCE = 0.25
 
 BASELINE = {
     "predictable": {"decode": 408.0, "cycle": 7.8},
+    "realistic": {"decode": 337.0, "cycle": 6.2},
     "creative": {"decode": 111.0, "cycle": 1.9},
-    "prefill": {"prefill": 7800.0},
+    "prefill": {"prefill": 8800.0},
 }
 
 WANTED_METRICS = (
@@ -50,6 +68,13 @@ WANTED_METRICS = (
 )
 
 PREDICTABLE_PROMPT = "Count from 1 to 150, one number per line. Nothing else."
+REALISTIC_PROMPT = (
+    "A warehouse starts the week with 1,248 crates. On Monday it ships "
+    "300 crates and receives 40% more than it shipped. On Tuesday it "
+    "ships half of its current stock plus 100 more crates. On Wednesday "
+    "an audit finds the true count is 200 crates lower than the ledger "
+    "says. How many crates remain at the end of Wednesday? Think it "
+    "through step by step, then state the final number on its own line.")
 CREATIVE_PROMPT = ("Write a surreal 150-word story about a lighthouse that "
                    "remembers every ship it ever sank. No preamble.")
 
@@ -73,12 +98,12 @@ def metrics(base):
     return out
 
 
-def generate(base, model, content, max_tokens, timeout=300):
+def generate(base, model, content, max_tokens, effort="none", timeout=300):
     body = json.dumps({
         "model": model,
         "messages": [{"role": "user", "content": content}],
         "max_tokens": max_tokens,
-        "reasoning_effort": "none",
+        "reasoning_effort": effort,
     }).encode()
     req = urllib.request.Request(
         base + "/v1/chat/completions", data=body,
@@ -89,18 +114,25 @@ def generate(base, model, content, max_tokens, timeout=300):
 
 
 def prefill_prompt(records=300):
-    lines = (f"Record {i}: the harbor master logged {i % 7 + 1} crates of "
-             f"salt, {i % 11} barrels of oil and {i % 5 + 2} coils of rope "
-             f"before the tide turned over district {i % 97} at watch "
-             f"{i % 4}." for i in range(records))
+    # Randomized per run so Splash's prefix cache can't turn a rerun
+    # into a cache hit (which would measure replay, not prefill).
+    rng = random.Random()
+    lines = [
+        f"Record {i + 1}: the harbor master logged {rng.randint(1, 9)} "
+        f"crates of salt, {rng.randint(1, 15)} barrels of oil and "
+        f"{rng.randint(2, 6)} coils of rope before the tide turned over "
+        f"district {rng.randint(1, 99)} at watch {rng.randint(1, 4)}."
+        for i in range(records)
+    ]
+    rng.shuffle(lines)
     return ("Archival digest follows.\n" + "\n".join(lines) +
             "\nEnd of digest.\n\nHow many numbered records appear above? "
             "Reply with only the integer.")
 
 
-def decode_test(base, model, name, prompt, max_tokens):
+def decode_test(base, model, name, prompt, max_tokens, effort="none"):
     m0 = metrics(base)
-    data, wall = generate(base, model, prompt, max_tokens)
+    data, wall = generate(base, model, prompt, max_tokens, effort)
     m1 = metrics(base)
     usage = data.get("usage") or {}
     tokens = usage.get("completion_tokens")
@@ -159,7 +191,7 @@ def fmt(value, spec=",.1f"):
 def main():
     ap = argparse.ArgumentParser(
         prog="splash-tps",
-        description="Rerun Splash's three TPS baseline tests.")
+        description="Rerun Splash's four TPS baseline tests.")
     ap.add_argument("--url", default=DEFAULT_URL,
                     help=f"engine URL (default: {DEFAULT_URL})")
     ap.add_argument("--model", default=DEFAULT_MODEL,
@@ -184,6 +216,8 @@ def main():
 
     results = [
         decode_test(base, args.model, "predictable", PREDICTABLE_PROMPT, 640),
+        decode_test(base, args.model, "realistic", REALISTIC_PROMPT, 2048,
+                    effort="high"),
         decode_test(base, args.model, "creative", CREATIVE_PROMPT, 512),
         prefill_test(base, args.model),
     ]
