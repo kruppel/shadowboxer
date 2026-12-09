@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>/Users/kurt</string>
+	</dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>com.incoai.splash</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/splash</string>
+		<string>serve</string>
+		<string>--model</string>
+		<string>unsloth/Qwen4-35B-A3B-GGUF:UD-Q8_K_XL</string>
+		<string>--max-memory</string>
+		<string>54G</string>
+		<string>--idle-release</string>
+		<string>off</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/Users/kurt/Library/Logs/splash.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/kurt/Library/Logs/splash.log</string>
+</dict>
+</plist>

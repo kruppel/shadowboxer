@@ -45,6 +45,12 @@ brew "opencode"
 cask "claude-code" if OS.mac?
 cask "codex" if OS.mac?
 
+# Local LLM inference. Splash serves the Qwen4 GGUF that opencode's
+# splash/qwen4 provider uses; auto-started by ~/Library/LaunchAgents
+# (config/Library/LaunchAgents/com.incoai.splash.plist).
+tap "incoai/tap"
+brew "splash"
+
 # Terminal (config/.config/ghostty)
 cask "ghostty" if OS.mac?
 cask "font-fira-code-nerd-font" if OS.mac?
