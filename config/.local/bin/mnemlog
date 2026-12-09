@@ -1,0 +1,269 @@
+#!/usr/bin/env bash
+#
+# mnemlog — summarize what's been stored in Mnemosyne over a rolling window.
+#
+# Reads the Mnemosyne SQLite database directly (read-only) and unions the
+# `working_memory` and `episodic_memory` tiers so both hot and consolidated
+# memories are covered regardless of window size.
+#
+# Timestamps are stored in UTC; all cutoffs and day-bucketing are UTC too.
+#
+# Usage:
+#   mnemlog [options]
+#   mnemlog -w 30d -m summary
+#   mnemlog -w 24h -f json
+#   mnemlog --since 2026-11-01 --source cli
+#
+# Run `mnemlog --help` for all options.
+
+set -euo pipefail
+
+# ---------- defaults ----------
+WINDOW="7d"
+SINCE=""
+MODE="list"          # list | summary
+FORMAT="table"       # table | json | csv
+TIER="all"           # all | working | episodic
+SOURCE=""
+SCOPE=""
+LIMIT=""
+ACTIVE=0             # 1 = exclude superseded/expired
+BANK=""
+DB=""                # explicit path overrides bank resolution
+HELP=0
+
+# ---------- helpers ----------
+err() { printf 'mnemlog: %s\n' "$*" >&2; }
+
+# Escape a single-quoted SQL string literal value.
+esc() { printf "%s" "${1//\'/\'\'}"; }
+
+usage() {
+  cat <<'EOF'
+mnemlog — summarize Mnemosyne memories over a rolling window
+
+OPTIONS
+  -w, --window WINDOW     Rolling window. Accepts 24h, 7d, 30d, 12w, or a raw
+                          SQLite modifier like "48 hours" or "-3 days".
+                          Default: 7d
+      --since DATE        Absolute start (ISO date/datetime, UTC). Overrides
+                          --window. Example: --since 2026-11-01
+  -m, --mode MODE         list (default) | summary
+  -f, --format FORMAT     table (default) | json | csv
+                          (table truncates content to 90 chars; use json/csv
+                           for full text)
+      --tier TIER         all (default) | working | episodic
+      --source SOURCE     Only memories with this source tag
+      --scope SCOPE       Only memories with this scope (session | global)
+  -l, --limit N           Max rows in list mode (newest first)
+      --active            Exclude superseded and expired memories
+      --bank NAME         Memory bank name (default: resolved from data dir)
+      --db PATH           Explicit database path (overrides --bank)
+  -h, --help              Show this help
+
+EXAMPLES
+  mnemlog                          # last 7 days, listed as a table
+  mnemlog -w 30d -m summary        # 30-day rollup by day/source/scope
+  mnemlog -w 24h -f json           # last day as JSON
+  mnemlog --since 2026-11-01 -m summary
+  mnemlog -w 90d --tier episodic --active
+
+NOTES
+  Data dir defaults to $MNEMOSYNE_DATA_DIR or ~/.hermes/mnemosyne/data.
+  This tool only reads; it never writes or deletes.
+EOF
+}
+
+# Convert a friendly window into a SQLite "now" modifier string.
+# Always negative (a rolling window looks backward). SQLite has no "weeks"
+# modifier, so weeks are converted to days (x7).
+to_modifier() {
+  local w="$1" n unit
+  # shorthand: Nh / Nd / Nw
+  if [[ "$w" =~ ^([0-9]+)([hdw])$ ]]; then
+    n="${BASH_REMATCH[1]}"; unit="${BASH_REMATCH[2]}"
+    case "$unit" in
+      h) printf -- '-%s hours' "$n" ;;
+      d) printf -- '-%s days' "$n" ;;
+      w) printf -- '-%s days' "$((n * 7))" ;;
+    esac
+    return 0
+  fi
+  # raw form: [sign] N <unit>  (e.g. "48 hours", "-3 days", "2 weeks")
+  if [[ "$w" =~ ^-?([0-9]+)[[:space:]]+(seconds|minutes|hours|days|weeks|months|years)$ ]]; then
+    n="${BASH_REMATCH[1]}"; unit="${BASH_REMATCH[2]}"
+    if [[ "$unit" == "weeks" ]]; then n=$((n * 7)); unit="days"; fi
+    printf -- '-%s %s' "$n" "$unit"
+    return 0
+  fi
+  err "unrecognized window: '$w' (try 24h, 7d, 30d, 12w, or '48 hours')"
+  return 1
+}
+
+resolve_db() {
+  if [[ -n "$DB" ]]; then
+    printf '%s' "$DB"; return 0
+  fi
+  local data_dir="${MNEMOSYNE_DATA_DIR:-$HOME/.hermes/mnemosyne/data}"
+  if [[ -n "$BANK" && "$BANK" != "default" ]]; then
+    printf '%s' "$data_dir/banks/$BANK/mnemosyne.db"
+  else
+    printf '%s' "$data_dir/mnemosyne.db"
+  fi
+}
+
+# ---------- arg parsing ----------
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -w|--window) WINDOW="${2:?--window needs a value}"; shift 2 ;;
+    --since)     SINCE="${2:?--since needs a value}"; shift 2 ;;
+    -m|--mode)   MODE="${2:?--mode needs a value}"; shift 2 ;;
+    -f|--format) FORMAT="${2:?--format needs a value}"; shift 2 ;;
+    --tier)      TIER="${2:?--tier needs a value}"; shift 2 ;;
+    --source)    SOURCE="${2:?--source needs a value}"; shift 2 ;;
+    --scope)     SCOPE="${2:?--scope needs a value}"; shift 2 ;;
+    -l|--limit)  LIMIT="${2:?--limit needs a value}"; shift 2 ;;
+    --active)    ACTIVE=1; shift ;;
+    --bank)      BANK="${2:?--bank needs a value}"; shift 2 ;;
+    --db)        DB="${2:?--db needs a value}"; shift 2 ;;
+    -h|--help)   HELP=1; shift ;;
+    *) err "unknown option: $1"; usage >&2; exit 2 ;;
+  esac
+done
+
+[[ "$HELP" == "1" ]] && { usage; exit 0; }
+
+case "$MODE" in list|summary) ;; *) err "mode must be list or summary"; exit 2 ;; esac
+case "$FORMAT" in table|json|csv) ;; *) err "format must be table|json|csv"; exit 2 ;; esac
+case "$TIER" in all|working|episodic) ;; *) err "tier must be all|working|episodic"; exit 2 ;; esac
+
+DB_PATH="$(resolve_db)"
+if [[ ! -f "$DB_PATH" ]]; then
+  err "database not found: $DB_PATH"
+  err "pass --db PATH or set MNEMOSYNE_DATA_DIR"
+  exit 1
+fi
+
+# ---------- build the cutoff expression ----------
+# Two mutually exclusive modes: absolute --since, or a rolling --window.
+if [[ -n "$SINCE" ]]; then
+  CUTOFF_EXPR="'$(esc "$SINCE")'"
+  WINDOW_LABEL="since $SINCE"
+else
+  MOD="$(to_modifier "$WINDOW")"
+  # A datetime *string*, so the WHERE clause's strftime('%s', ...) converts it
+  # to an epoch exactly once. (Using strftime here would double-convert.)
+  CUTOFF_EXPR="datetime('now','$MOD')"
+  WINDOW_LABEL="last $WINDOW"
+fi
+
+# ---------- build tier sources + WHERE clause ----------
+tier_select() {
+  # superseded_by / valid_until are carried through so --active can filter on
+  # them; they are not emitted in list/summary output.
+  printf "SELECT id, content, source, timestamp, scope, importance, veracity, superseded_by, valid_until, '%s' AS tier FROM %s" "$2" "$1"
+}
+
+sources=""
+[[ "$TIER" == "all" || "$TIER" == "working" ]] && sources+="$(tier_select working_memory working)"
+[[ "$TIER" == "all" || "$TIER" == "episodic" ]] && {
+  [[ -n "$sources" ]] && sources+=" UNION ALL "
+  sources+="$(tier_select episodic_memory episodic)"
+}
+if [[ -z "$sources" ]]; then err "no tiers selected"; exit 2; fi
+
+WHERE="strftime('%s', timestamp) >= strftime('%s', $CUTOFF_EXPR)"
+[[ -n "$SOURCE" ]] && WHERE+=" AND source = '$(esc "$SOURCE")'"
+[[ -n "$SCOPE"  ]] && WHERE+=" AND scope = '$(esc "$SCOPE")'"
+if [[ "$ACTIVE" == "1" ]]; then
+  WHERE+=" AND superseded_by IS NULL"
+  WHERE+=" AND (valid_until IS NULL OR strftime('%s', valid_until) > strftime('%s','now'))"
+fi
+
+CTE="WITH m AS ($sources)"
+
+# ---------- run ----------
+run_sql() {
+  # Opens the DB read-write (so WAL -shm/-wal can be created reliably even
+  # while Mnemosyne is writing) but sets PRAGMA query_only=ON, which makes
+  # SQLite reject any write statement. Combined with SELECT-only queries below,
+  # this guarantees the tool never mutates data. Accepts dot-commands + SQL as
+  # arguments, or reads SQL from stdin when given none (summary mode).
+  if [[ $# -gt 0 ]]; then
+    sqlite3 "$DB_PATH" "PRAGMA query_only=ON;" "$@"
+  else
+    { printf 'PRAGMA query_only=ON;\n'; cat; } | sqlite3 "$DB_PATH"
+  fi
+}
+
+emit_header() {
+  {
+    printf 'mnemlog — %s\n' "$WINDOW_LABEL"
+    printf 'db: %s\n' "$DB_PATH"
+    local total
+    total="$(run_sql "$CTE SELECT COUNT(*) FROM m WHERE $WHERE;")"
+    printf 'memories in window: %s\n' "$total"
+    printf -- '------------------------------------------------------\n'
+  } >&2
+}
+
+if [[ "$MODE" == "list" ]]; then
+  ORDER="timestamp DESC"
+  [[ -n "$LIMIT" ]] && ORDER+=" LIMIT $(esc "$LIMIT")"
+
+  case "$FORMAT" in
+    json)
+      run_sql "$CTE SELECT json_group_array(json_object(
+                 'id', id, 'stored_utc', timestamp, 'source', source,
+                 'scope', scope, 'importance', importance,
+                 'veracity', veracity, 'tier', tier, 'content', content
+               )) FROM (SELECT * FROM m WHERE $WHERE ORDER BY $ORDER);"
+      ;;
+    csv)
+      run_sql ".mode csv" ".headers on" \
+        "$CTE SELECT strftime('%Y-%m-%d %H:%M:%S', timestamp) AS stored_utc,
+                     source, scope, importance, veracity, tier, content
+               FROM m WHERE $WHERE ORDER BY $ORDER;"
+      ;;
+    table)
+      emit_header
+      run_sql ".mode column" ".headers on" \
+        "$CTE SELECT strftime('%Y-%m-%d %H:%M', timestamp) AS stored_utc,
+                     printf('%-8s', COALESCE(source,'-')) AS source,
+                     printf('%-7s', COALESCE(scope,'-'))  AS scope,
+                     printf('%4.2f', importance)          AS imp,
+                     printf('%-8s', tier)                 AS tier,
+                     CASE WHEN length(content) > 90
+                          THEN substr(content,1,87)||'...'
+                          ELSE content END                AS content
+               FROM m WHERE $WHERE ORDER BY $ORDER;"
+      ;;
+  esac
+
+else
+  # ---------- summary mode ----------
+  # Read-only, so no temp views: prepend the CTE to each independent query.
+  # `.print` emits literal section headers between result sets.
+  emit_header
+  M_CTE="WITH m AS ($sources)"
+  summary_sql=".mode column
+.headers on
+.print
+.print == by tier ==
+$M_CTE SELECT printf('%-9s', tier) AS tier, COUNT(*) AS n FROM m WHERE $WHERE GROUP BY tier ORDER BY n DESC;
+.print
+.print == by day (UTC) ==
+$M_CTE SELECT strftime('%Y-%m-%d', timestamp) AS day, COUNT(*) AS n FROM m WHERE $WHERE GROUP BY day ORDER BY day DESC;
+.print
+.print == by source ==
+$M_CTE SELECT printf('%-16s', COALESCE(source,'(none)')) AS source, COUNT(*) AS n FROM m WHERE $WHERE GROUP BY source ORDER BY n DESC;
+.print
+.print == by scope ==
+$M_CTE SELECT printf('%-9s', COALESCE(scope,'(none)')) AS scope, COUNT(*) AS n FROM m WHERE $WHERE GROUP BY scope ORDER BY n DESC;
+.print
+.print == importance ==
+$M_CTE SELECT printf('avg %.2f  min %.2f  max %.2f', AVG(importance), MIN(importance), MAX(importance)) AS spread FROM m WHERE $WHERE;"
+  # Pipe via stdin: sqlite3 only honors dot-commands (.mode/.print) from stdin,
+  # not from command-line arguments.
+  printf '%s\n' "$summary_sql" | run_sql
+fi
