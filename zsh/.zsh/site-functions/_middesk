@@ -1,0 +1,1571 @@
+#compdef middesk
+
+autoload -U is-at-least
+
+_middesk() {
+    typeset -A opt_args
+    typeset -a _arguments_options
+    local ret=1
+
+    if is-at-least 5.2; then
+        _arguments_options=(-s -S -C)
+    else
+        _arguments_options=(-s -C)
+    fi
+
+    local context curcontext="$curcontext" state line
+    _arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_middesk_commands" \
+"*::: :->middesk" \
+&& ret=0
+    case $state in
+    (middesk)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-command-$line[1]:"
+        case $line[1] in
+            (login)
+_arguments "${_arguments_options[@]}" : \
+'--port=[Loopback port for the redirect (must match the registered client)]:PORT:_default' \
+'--client-id=[OAuth client id (defaults to the environment'\''s oauth_client_id)]:ID:_default' \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--no-browser[Print the sign-in URL instead of opening a browser]' \
+'--read-only[Sign in with read-only access]' \
+'--no-verify[Store the credential without checking it against the API]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(logout)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--all[Remove the credential for every environment]' \
+'--local-only[Remove OAuth credentials without revoking their server-side tokens]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(whoami)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(ai)
+_arguments "${_arguments_options[@]}" : \
+'-p+[Send one prompt, print the reply, and exit]:PROMPT:_default' \
+'--print=[Send one prompt, print the reply, and exit]:PROMPT:_default' \
+'--business-id=[Start anchored on a business]:ID:_default' \
+'--thread-id=[Resume a thread; prior turns are replayed]:ID:_default' \
+'--demo=[Run a scripted scenario with no credentials]:SCENARIO:_default' \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(businesses)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_middesk__subcmd__businesses_commands" \
+"*::: :->businesses" \
+&& ret=0
+
+    case $state in
+    (businesses)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-businesses-command-$line[1]:"
+        case $line[1] in
+            (create)
+_arguments "${_arguments_options[@]}" : \
+'--name=[Business name]:NAME:_default' \
+'--tin=[Tax identification number]:TIN:_default' \
+'--address=[Full address on one line]:ADDRESS:_default' \
+'--order=[Also order a package (identity, tin, liens, …)]:PACKAGE:_default' \
+'--file=[The full CreateBusinessInput as JSON; \`-\` reads stdin]:PATH:_files' \
+'--timeout=[]:DURATION:_default' \
+'--interval=[]:DURATION:_default' \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--wait[Wait for the business to settle before printing it]' \
+'-w[Open the new business in the dashboard]' \
+'--web[Open the new business in the dashboard]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(update)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(view)
+_arguments "${_arguments_options[@]}" : \
+'--search=[Filter the list]:TEXT:_default' \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'-w[Open in the dashboard instead of printing]' \
+'--web[Open in the dashboard instead of printing]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+'::id -- Which business; omitted lists the most recent 25:_default' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__businesses__subcmd__help_commands" \
+"*::: :->help" \
+&& ret=0
+
+    case $state in
+    (help)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-businesses-help-command-$line[1]:"
+        case $line[1] in
+            (create)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(update)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(view)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+        esac
+    ;;
+esac
+;;
+(orders)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_middesk__subcmd__orders_commands" \
+"*::: :->orders" \
+&& ret=0
+
+    case $state in
+    (orders)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-orders-command-$line[1]:"
+        case $line[1] in
+            (create)
+_arguments "${_arguments_options[@]}" : \
+'--business-id=[Business to order for]:ID:_default' \
+'--package=[Package to order]:PACKAGE:_default' \
+'--timeout=[]:DURATION:_default' \
+'--interval=[]:DURATION:_default' \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--wait[Wait for the order to complete before printing it]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(view)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'-w[Open the order'\''s business in the dashboard]' \
+'--web[Open the order'\''s business in the dashboard]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+':id -- Which order:_default' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__orders__subcmd__help_commands" \
+"*::: :->help" \
+&& ret=0
+
+    case $state in
+    (help)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-orders-help-command-$line[1]:"
+        case $line[1] in
+            (create)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(view)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+        esac
+    ;;
+esac
+;;
+(agents)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_middesk__subcmd__agents_commands" \
+"*::: :->agents" \
+&& ret=0
+
+    case $state in
+    (agents)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-agents-command-$line[1]:"
+        case $line[1] in
+            (run)
+_arguments "${_arguments_options[@]}" : \
+'--business-id=[Business context]:ID:_default' \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+'::agent -- Agent type, e.g. ownership_research:_default' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__agents__subcmd__help_commands" \
+"*::: :->help" \
+&& ret=0
+
+    case $state in
+    (help)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-agents-help-command-$line[1]:"
+        case $line[1] in
+            (run)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+        esac
+    ;;
+esac
+;;
+(logs)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_middesk__subcmd__logs_commands" \
+"*::: :->logs" \
+&& ret=0
+
+    case $state in
+    (logs)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-logs-command-$line[1]:"
+        case $line[1] in
+            (tail)
+_arguments "${_arguments_options[@]}" : \
+'--interval=[]:DURATION:_default' \
+'--exit-after=[]:DURATION:_default' \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--exit-on-first[]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__logs__subcmd__help_commands" \
+"*::: :->help" \
+&& ret=0
+
+    case $state in
+    (help)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-logs-help-command-$line[1]:"
+        case $line[1] in
+            (tail)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+        esac
+    ;;
+esac
+;;
+(listen)
+_arguments "${_arguments_options[@]}" : \
+'--forward-to=[Local endpoint to POST events to]:URL:_default' \
+'*--events=[Only these event types (comma separated); default all]:TYPES:_default' \
+'--secret=[Sign with this secret instead of generating one]:SECRET:_default' \
+'--interval=[]:DURATION:_default' \
+'--exit-after=[]:DURATION:_default' \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--print-secret[Print the signing secret and exit]' \
+'--exit-on-first[]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(trigger)
+_arguments "${_arguments_options[@]}" : \
+'--timeout=[]:DURATION:_default' \
+'--interval=[]:DURATION:_default' \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--wait[Wait until the event appears]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+'::event -- Event to provoke, e.g. business.updated:_default' \
+&& ret=0
+;;
+(docs)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_middesk__subcmd__docs_commands" \
+"*::: :->docs" \
+&& ret=0
+
+    case $state in
+    (docs)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-docs-command-$line[1]:"
+        case $line[1] in
+            (search)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'-w[Open the top result in the browser]' \
+'--web[Open the top result in the browser]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+'::query -- Search text:_default' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__docs__subcmd__help_commands" \
+"*::: :->help" \
+&& ret=0
+
+    case $state in
+    (help)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-docs-help-command-$line[1]:"
+        case $line[1] in
+            (search)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+        esac
+    ;;
+esac
+;;
+(plugin)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_middesk__subcmd__plugin_commands" \
+"*::: :->plugin" \
+&& ret=0
+
+    case $state in
+    (plugin)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-plugin-command-$line[1]:"
+        case $line[1] in
+            (setup)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__plugin__subcmd__help_commands" \
+"*::: :->help" \
+&& ret=0
+
+    case $state in
+    (help)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-plugin-help-command-$line[1]:"
+        case $line[1] in
+            (setup)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+        esac
+    ;;
+esac
+;;
+(version)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(completion)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+':shell:(bash elvish fish powershell zsh)' \
+&& ret=0
+;;
+(config)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+":: :_middesk__subcmd__config_commands" \
+"*::: :->config" \
+&& ret=0
+
+    case $state in
+    (config)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-config-command-$line[1]:"
+        case $line[1] in
+            (set)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'()--stdin[Read an OAuth client secret from stdin]' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+':key -- Dotted config key:_default' \
+'::value -- Value to set; OAuth secrets can be prompted or read from stdin:_default' \
+&& ret=0
+;;
+(get)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+':key:_default' \
+&& ret=0
+;;
+(list)
+_arguments "${_arguments_options[@]}" : \
+'--env=[Environment\: sandbox (default), live, a name from the config, or an API URL]:NAME|URL:_default' \
+'--api-key=[Use this credential instead of the stored one]:KEY:_default' \
+'--credential-store=[Credential store to use (file remains the default)]:CREDENTIAL_STORE:(file os)' \
+'--config=[]:PATH:_files' \
+'--json[Force JSON output]' \
+'-y[Skip confirmations]' \
+'--yes[Skip confirmations]' \
+'*-v[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'*--verbose[Trace requests and their x-request-id to stderr (repeat for bodies)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+'-V[Print version]' \
+'--version[Print version]' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__config__subcmd__help_commands" \
+"*::: :->help" \
+&& ret=0
+
+    case $state in
+    (help)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-config-help-command-$line[1]:"
+        case $line[1] in
+            (set)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(get)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(list)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+        esac
+    ;;
+esac
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__help_commands" \
+"*::: :->help" \
+&& ret=0
+
+    case $state in
+    (help)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-help-command-$line[1]:"
+        case $line[1] in
+            (login)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(logout)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(whoami)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(ai)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(businesses)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__help__subcmd__businesses_commands" \
+"*::: :->businesses" \
+&& ret=0
+
+    case $state in
+    (businesses)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-help-businesses-command-$line[1]:"
+        case $line[1] in
+            (create)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(update)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(view)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(orders)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__help__subcmd__orders_commands" \
+"*::: :->orders" \
+&& ret=0
+
+    case $state in
+    (orders)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-help-orders-command-$line[1]:"
+        case $line[1] in
+            (create)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(view)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(agents)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__help__subcmd__agents_commands" \
+"*::: :->agents" \
+&& ret=0
+
+    case $state in
+    (agents)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-help-agents-command-$line[1]:"
+        case $line[1] in
+            (run)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(logs)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__help__subcmd__logs_commands" \
+"*::: :->logs" \
+&& ret=0
+
+    case $state in
+    (logs)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-help-logs-command-$line[1]:"
+        case $line[1] in
+            (tail)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(listen)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(trigger)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(docs)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__help__subcmd__docs_commands" \
+"*::: :->docs" \
+&& ret=0
+
+    case $state in
+    (docs)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-help-docs-command-$line[1]:"
+        case $line[1] in
+            (search)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(plugin)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__help__subcmd__plugin_commands" \
+"*::: :->plugin" \
+&& ret=0
+
+    case $state in
+    (plugin)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-help-plugin-command-$line[1]:"
+        case $line[1] in
+            (setup)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(version)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(completion)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(config)
+_arguments "${_arguments_options[@]}" : \
+":: :_middesk__subcmd__help__subcmd__config_commands" \
+"*::: :->config" \
+&& ret=0
+
+    case $state in
+    (config)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:middesk-help-config-command-$line[1]:"
+        case $line[1] in
+            (set)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(get)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(list)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+;;
+        esac
+    ;;
+esac
+}
+
+(( $+functions[_middesk_commands] )) ||
+_middesk_commands() {
+    local commands; commands=(
+'login:Sign in and store the credential for this environment' \
+'logout:Sign out and remove the stored credential' \
+'whoami:Show the identity used by subsequent commands' \
+'ai:Chat with the Middesk assistant in a terminal UI' \
+'businesses:Create and inspect businesses' \
+'orders:Order verification packages' \
+'agents:Run Middesk agents' \
+'logs:API request logs' \
+'listen:Forward webhook events to a local URL' \
+'trigger:Provoke a webhook event in the sandbox' \
+'docs:Search the Middesk documentation' \
+'plugin:Install Middesk tooling for coding agents' \
+'version:Print the CLI version' \
+'completion:Generate shell completions' \
+'config:Read and write the config file' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__agents_commands] )) ||
+_middesk__subcmd__agents_commands() {
+    local commands; commands=(
+'run:Run a Middesk agent against a business and follow it' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk agents commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__agents__subcmd__help_commands] )) ||
+_middesk__subcmd__agents__subcmd__help_commands() {
+    local commands; commands=(
+'run:Run a Middesk agent against a business and follow it' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk agents help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__agents__subcmd__help__subcmd__help_commands] )) ||
+_middesk__subcmd__agents__subcmd__help__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk agents help help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__agents__subcmd__help__subcmd__run_commands] )) ||
+_middesk__subcmd__agents__subcmd__help__subcmd__run_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk agents help run commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__agents__subcmd__run_commands] )) ||
+_middesk__subcmd__agents__subcmd__run_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk agents run commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__ai_commands] )) ||
+_middesk__subcmd__ai_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk ai commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__businesses_commands] )) ||
+_middesk__subcmd__businesses_commands() {
+    local commands; commands=(
+'create:Create a business' \
+'update:Not available yet\: the GraphQL API has no updateBusiness mutation' \
+'view:Show one business, or list recent businesses' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk businesses commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__businesses__subcmd__create_commands] )) ||
+_middesk__subcmd__businesses__subcmd__create_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk businesses create commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__businesses__subcmd__help_commands] )) ||
+_middesk__subcmd__businesses__subcmd__help_commands() {
+    local commands; commands=(
+'create:Create a business' \
+'update:Not available yet\: the GraphQL API has no updateBusiness mutation' \
+'view:Show one business, or list recent businesses' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk businesses help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__businesses__subcmd__help__subcmd__create_commands] )) ||
+_middesk__subcmd__businesses__subcmd__help__subcmd__create_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk businesses help create commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__businesses__subcmd__help__subcmd__help_commands] )) ||
+_middesk__subcmd__businesses__subcmd__help__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk businesses help help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__businesses__subcmd__help__subcmd__update_commands] )) ||
+_middesk__subcmd__businesses__subcmd__help__subcmd__update_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk businesses help update commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__businesses__subcmd__help__subcmd__view_commands] )) ||
+_middesk__subcmd__businesses__subcmd__help__subcmd__view_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk businesses help view commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__businesses__subcmd__update_commands] )) ||
+_middesk__subcmd__businesses__subcmd__update_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk businesses update commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__businesses__subcmd__view_commands] )) ||
+_middesk__subcmd__businesses__subcmd__view_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk businesses view commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__completion_commands] )) ||
+_middesk__subcmd__completion_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk completion commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__config_commands] )) ||
+_middesk__subcmd__config_commands() {
+    local commands; commands=(
+'set:Set a value, e.g. \`defaults.env live\`, \`ui.accessible true\`, or \`envs.local.api_url http\://localhost\:3002\`' \
+'get:Print one value' \
+'list:Print the config, with credentials masked' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk config commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__config__subcmd__get_commands] )) ||
+_middesk__subcmd__config__subcmd__get_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk config get commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__config__subcmd__help_commands] )) ||
+_middesk__subcmd__config__subcmd__help_commands() {
+    local commands; commands=(
+'set:Set a value, e.g. \`defaults.env live\`, \`ui.accessible true\`, or \`envs.local.api_url http\://localhost\:3002\`' \
+'get:Print one value' \
+'list:Print the config, with credentials masked' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk config help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__config__subcmd__help__subcmd__get_commands] )) ||
+_middesk__subcmd__config__subcmd__help__subcmd__get_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk config help get commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__config__subcmd__help__subcmd__help_commands] )) ||
+_middesk__subcmd__config__subcmd__help__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk config help help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__config__subcmd__help__subcmd__list_commands] )) ||
+_middesk__subcmd__config__subcmd__help__subcmd__list_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk config help list commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__config__subcmd__help__subcmd__set_commands] )) ||
+_middesk__subcmd__config__subcmd__help__subcmd__set_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk config help set commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__config__subcmd__list_commands] )) ||
+_middesk__subcmd__config__subcmd__list_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk config list commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__config__subcmd__set_commands] )) ||
+_middesk__subcmd__config__subcmd__set_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk config set commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__docs_commands] )) ||
+_middesk__subcmd__docs_commands() {
+    local commands; commands=(
+'search:Search docs.middesk.com' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk docs commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__docs__subcmd__help_commands] )) ||
+_middesk__subcmd__docs__subcmd__help_commands() {
+    local commands; commands=(
+'search:Search docs.middesk.com' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk docs help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__docs__subcmd__help__subcmd__help_commands] )) ||
+_middesk__subcmd__docs__subcmd__help__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk docs help help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__docs__subcmd__help__subcmd__search_commands] )) ||
+_middesk__subcmd__docs__subcmd__help__subcmd__search_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk docs help search commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__docs__subcmd__search_commands] )) ||
+_middesk__subcmd__docs__subcmd__search_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk docs search commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help_commands] )) ||
+_middesk__subcmd__help_commands() {
+    local commands; commands=(
+'login:Sign in and store the credential for this environment' \
+'logout:Sign out and remove the stored credential' \
+'whoami:Show the identity used by subsequent commands' \
+'ai:Chat with the Middesk assistant in a terminal UI' \
+'businesses:Create and inspect businesses' \
+'orders:Order verification packages' \
+'agents:Run Middesk agents' \
+'logs:API request logs' \
+'listen:Forward webhook events to a local URL' \
+'trigger:Provoke a webhook event in the sandbox' \
+'docs:Search the Middesk documentation' \
+'plugin:Install Middesk tooling for coding agents' \
+'version:Print the CLI version' \
+'completion:Generate shell completions' \
+'config:Read and write the config file' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__agents_commands] )) ||
+_middesk__subcmd__help__subcmd__agents_commands() {
+    local commands; commands=(
+'run:Run a Middesk agent against a business and follow it' \
+    )
+    _describe -t commands 'middesk help agents commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__agents__subcmd__run_commands] )) ||
+_middesk__subcmd__help__subcmd__agents__subcmd__run_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help agents run commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__ai_commands] )) ||
+_middesk__subcmd__help__subcmd__ai_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help ai commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__businesses_commands] )) ||
+_middesk__subcmd__help__subcmd__businesses_commands() {
+    local commands; commands=(
+'create:Create a business' \
+'update:Not available yet\: the GraphQL API has no updateBusiness mutation' \
+'view:Show one business, or list recent businesses' \
+    )
+    _describe -t commands 'middesk help businesses commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__businesses__subcmd__create_commands] )) ||
+_middesk__subcmd__help__subcmd__businesses__subcmd__create_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help businesses create commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__businesses__subcmd__update_commands] )) ||
+_middesk__subcmd__help__subcmd__businesses__subcmd__update_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help businesses update commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__businesses__subcmd__view_commands] )) ||
+_middesk__subcmd__help__subcmd__businesses__subcmd__view_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help businesses view commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__completion_commands] )) ||
+_middesk__subcmd__help__subcmd__completion_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help completion commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__config_commands] )) ||
+_middesk__subcmd__help__subcmd__config_commands() {
+    local commands; commands=(
+'set:Set a value, e.g. \`defaults.env live\`, \`ui.accessible true\`, or \`envs.local.api_url http\://localhost\:3002\`' \
+'get:Print one value' \
+'list:Print the config, with credentials masked' \
+    )
+    _describe -t commands 'middesk help config commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__config__subcmd__get_commands] )) ||
+_middesk__subcmd__help__subcmd__config__subcmd__get_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help config get commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__config__subcmd__list_commands] )) ||
+_middesk__subcmd__help__subcmd__config__subcmd__list_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help config list commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__config__subcmd__set_commands] )) ||
+_middesk__subcmd__help__subcmd__config__subcmd__set_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help config set commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__docs_commands] )) ||
+_middesk__subcmd__help__subcmd__docs_commands() {
+    local commands; commands=(
+'search:Search docs.middesk.com' \
+    )
+    _describe -t commands 'middesk help docs commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__docs__subcmd__search_commands] )) ||
+_middesk__subcmd__help__subcmd__docs__subcmd__search_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help docs search commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__help_commands] )) ||
+_middesk__subcmd__help__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__listen_commands] )) ||
+_middesk__subcmd__help__subcmd__listen_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help listen commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__login_commands] )) ||
+_middesk__subcmd__help__subcmd__login_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help login commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__logout_commands] )) ||
+_middesk__subcmd__help__subcmd__logout_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help logout commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__logs_commands] )) ||
+_middesk__subcmd__help__subcmd__logs_commands() {
+    local commands; commands=(
+'tail:Print API requests as they happen' \
+    )
+    _describe -t commands 'middesk help logs commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__logs__subcmd__tail_commands] )) ||
+_middesk__subcmd__help__subcmd__logs__subcmd__tail_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help logs tail commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__orders_commands] )) ||
+_middesk__subcmd__help__subcmd__orders_commands() {
+    local commands; commands=(
+'create:Order a package for a business' \
+'view:Show one order' \
+    )
+    _describe -t commands 'middesk help orders commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__orders__subcmd__create_commands] )) ||
+_middesk__subcmd__help__subcmd__orders__subcmd__create_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help orders create commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__orders__subcmd__view_commands] )) ||
+_middesk__subcmd__help__subcmd__orders__subcmd__view_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help orders view commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__plugin_commands] )) ||
+_middesk__subcmd__help__subcmd__plugin_commands() {
+    local commands; commands=(
+'setup:Install the docs MCP server and a CLI skill for coding agents' \
+    )
+    _describe -t commands 'middesk help plugin commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__plugin__subcmd__setup_commands] )) ||
+_middesk__subcmd__help__subcmd__plugin__subcmd__setup_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help plugin setup commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__trigger_commands] )) ||
+_middesk__subcmd__help__subcmd__trigger_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help trigger commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__version_commands] )) ||
+_middesk__subcmd__help__subcmd__version_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help version commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__help__subcmd__whoami_commands] )) ||
+_middesk__subcmd__help__subcmd__whoami_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk help whoami commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__listen_commands] )) ||
+_middesk__subcmd__listen_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk listen commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__login_commands] )) ||
+_middesk__subcmd__login_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk login commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__logout_commands] )) ||
+_middesk__subcmd__logout_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk logout commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__logs_commands] )) ||
+_middesk__subcmd__logs_commands() {
+    local commands; commands=(
+'tail:Print API requests as they happen' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk logs commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__logs__subcmd__help_commands] )) ||
+_middesk__subcmd__logs__subcmd__help_commands() {
+    local commands; commands=(
+'tail:Print API requests as they happen' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk logs help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__logs__subcmd__help__subcmd__help_commands] )) ||
+_middesk__subcmd__logs__subcmd__help__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk logs help help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__logs__subcmd__help__subcmd__tail_commands] )) ||
+_middesk__subcmd__logs__subcmd__help__subcmd__tail_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk logs help tail commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__logs__subcmd__tail_commands] )) ||
+_middesk__subcmd__logs__subcmd__tail_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk logs tail commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__orders_commands] )) ||
+_middesk__subcmd__orders_commands() {
+    local commands; commands=(
+'create:Order a package for a business' \
+'view:Show one order' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk orders commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__orders__subcmd__create_commands] )) ||
+_middesk__subcmd__orders__subcmd__create_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk orders create commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__orders__subcmd__help_commands] )) ||
+_middesk__subcmd__orders__subcmd__help_commands() {
+    local commands; commands=(
+'create:Order a package for a business' \
+'view:Show one order' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk orders help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__orders__subcmd__help__subcmd__create_commands] )) ||
+_middesk__subcmd__orders__subcmd__help__subcmd__create_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk orders help create commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__orders__subcmd__help__subcmd__help_commands] )) ||
+_middesk__subcmd__orders__subcmd__help__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk orders help help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__orders__subcmd__help__subcmd__view_commands] )) ||
+_middesk__subcmd__orders__subcmd__help__subcmd__view_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk orders help view commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__orders__subcmd__view_commands] )) ||
+_middesk__subcmd__orders__subcmd__view_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk orders view commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__plugin_commands] )) ||
+_middesk__subcmd__plugin_commands() {
+    local commands; commands=(
+'setup:Install the docs MCP server and a CLI skill for coding agents' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk plugin commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__plugin__subcmd__help_commands] )) ||
+_middesk__subcmd__plugin__subcmd__help_commands() {
+    local commands; commands=(
+'setup:Install the docs MCP server and a CLI skill for coding agents' \
+'help:Print this message or the help of the given subcommand(s)' \
+    )
+    _describe -t commands 'middesk plugin help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__plugin__subcmd__help__subcmd__help_commands] )) ||
+_middesk__subcmd__plugin__subcmd__help__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk plugin help help commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__plugin__subcmd__help__subcmd__setup_commands] )) ||
+_middesk__subcmd__plugin__subcmd__help__subcmd__setup_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk plugin help setup commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__plugin__subcmd__setup_commands] )) ||
+_middesk__subcmd__plugin__subcmd__setup_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk plugin setup commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__trigger_commands] )) ||
+_middesk__subcmd__trigger_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk trigger commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__version_commands] )) ||
+_middesk__subcmd__version_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk version commands' commands "$@"
+}
+(( $+functions[_middesk__subcmd__whoami_commands] )) ||
+_middesk__subcmd__whoami_commands() {
+    local commands; commands=()
+    _describe -t commands 'middesk whoami commands' commands "$@"
+}
+
+if [ "$funcstack[1]" = "_middesk" ]; then
+    _middesk "$@"
+else
+    compdef _middesk middesk
+fi
