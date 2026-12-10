@@ -45,6 +45,10 @@
         "type": "local",
         "command": ["/Users/kurt/.local/bin/mnemosyne", "mcp"],
         "enabled": true
+      },
+      "linear": {
+        "type": "remote",
+        "url": "https://mcp.linear.app/mcp"
       }
     }
   }
