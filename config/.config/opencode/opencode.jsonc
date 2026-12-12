@@ -10,6 +10,13 @@
   "compaction": {
     "buffer": "30%"
   },
+  "plugins": [
+    // Desktop control (CUA): the `computer` tool + computer-use skill, backed
+    // by cua-driver (brew cask `cuadriver`). Machines without the driver load
+    // only a computer_status diagnostic — safe to keep global. Update with
+    // `opencode plugin update`; the bare name stays pinned until then.
+    "@sorenllm/opencode-computer-use"
+  ],
   "providers": {
     "splash": {
       "name": "Splash",
