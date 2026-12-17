@@ -51,6 +51,11 @@ main() {
     git clone --quiet "$repo" "$dir"
   fi
 
+  # OpenCode lives in the official tap; trust it before bundling so Homebrew
+  # will load its formula (older brews without `trust` just proceed).
+  brew tap anomalyco/tap >/dev/null
+  brew trust --formula anomalyco/tap/opencode-v2 >/dev/null 2>&1 || true
+
   echo "==> Installing the Brewfile"
   brew bundle install --no-upgrade --file="$dir/Brewfile" </dev/null
 

@@ -41,7 +41,14 @@ cask "docker-desktop" if OS.mac?
 
 # Coding agents configured here. On Linux, Claude Code and Codex come from
 # their own installers; their casks are macOS-only.
-brew "opencode"
+#
+# OpenCode comes from the official tap, which tracks each release as it
+# ships; homebrew-core's `opencode` is built from source and lags. The two
+# formulas conflict (both install an `opencode` binary), so never add core's
+# next to this one. Homebrew refuses formulae from untrusted taps: `install`
+# runs `brew trust` for this formula before bundling.
+tap "anomalyco/tap"
+brew "anomalyco/tap/opencode-v2"
 cask "claude-code" if OS.mac?
 cask "codex" if OS.mac?
 
