@@ -36,7 +36,12 @@ brew "mise"
 cask "gcloud-cli" if OS.mac?
 brew "k9s"
 
-# Containers (local dev: docker-compose for postgres/redis/ES)
+# Containers (local dev: docker-compose for postgres/redis/ES).
+# Docker Desktop self-updates (auto_updates), so brew's receipt can drift
+# behind the app on disk. Dec 2026: upgrading it under a running app made
+# brew and Docker's own delta updater collide over the bundle and left
+# Docker.app deleted. Quit Docker Desktop before `brew upgrade` it, or fix a
+# broken install with `brew reinstall --cask docker-desktop`.
 cask "docker-desktop" if OS.mac?
 
 # Coding agents configured here. On Linux, Claude Code and Codex come from
